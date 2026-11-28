@@ -56,7 +56,10 @@ export class GitHubAnalyticsService {
     );
     const rangeDays =
       Math.floor((range.end.getTime() - range.start.getTime()) / 86_400_000) + 1;
-    if (rangeDays > entitlements.historicalDays) {
+    if (
+      entitlements.historicalDays !== null &&
+      rangeDays > entitlements.historicalDays
+    ) {
       throw new BadRequestException(
         `The ${entitlements.name} plan includes ${entitlements.historicalDays} days of historical analytics.`,
       );

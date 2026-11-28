@@ -3,13 +3,13 @@ export type PlanKey = "FREE" | "PRO" | "TEAM";
 export type Entitlements = {
   plan: PlanKey;
   name: string;
-  repositoryLimit: number;
-  memberLimit: number;
+  repositoryLimit: number | null;
+  memberLimit: number | null;
   basicAnalytics: boolean;
   advancedAnalytics: boolean;
   repositoryHealth: boolean;
   weeklySummaries: boolean;
-  historicalDays: number;
+  historicalDays: number | null;
   sharedDashboards: boolean;
   teamAnalytics: boolean;
 };
