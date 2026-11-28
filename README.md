@@ -49,13 +49,13 @@ Set the server-only values from `.env.example`:
 - `GITHUB_APP_WEB_CALLBACK_URL`
 - `GITHUB_APP_WEBHOOK_SECRET`
 
-The frontend does not receive these values. API routes require a DevScope bearer session plus the
-`X-DevScope-Workspace-ID` header. The session and workspace must belong to the same membership.
+The frontend does not receive these values. API routes require a valid Supabase bearer token plus
+the `X-DevScope-Workspace-ID` header. The authenticated user and workspace must share a membership.
 
-## Real authentication setup
+## Authentication setup
 
-Demo authentication is development-only. Production must set `NODE_ENV=production` and
-`NEXT_PUBLIC_AUTH_MODE=supabase`.
+The dashboard requires a valid Supabase sign-in session on every request. Demo authentication is
+not available; configure Supabase for both the frontend and backend before signing in.
 
 In Supabase, create a project and enable:
 
@@ -78,7 +78,6 @@ Frontend Cloudflare Pages variables:
 - `NEXT_PUBLIC_API_URL=https://<api-domain>/api/v1`
 - `NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>`
-- `NEXT_PUBLIC_AUTH_MODE=supabase`
 
 Backend variables:
 
@@ -156,7 +155,6 @@ Configure these public frontend variables in Cloudflare Worker variables or `.en
 - `NEXT_PUBLIC_API_URL`
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-- `NEXT_PUBLIC_AUTH_MODE=supabase`
 
 Do not place backend secrets in `NEXT_PUBLIC_*` or Wrangler frontend variables. GitHub private keys,
 GitHub client secrets, Supabase service-role keys, Stripe secrets and AI keys belong only in the
