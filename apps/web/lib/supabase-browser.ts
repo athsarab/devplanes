@@ -10,6 +10,7 @@ export function createSupabaseBrowserClient() {
   }
   return createBrowserClient(url, publishableKey, {
     auth: {
+      detectSessionInUrl: false,
       experimental: {
         appendPkceFlowIdToRedirects: true,
       },
