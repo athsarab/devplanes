@@ -111,17 +111,19 @@ export class RepositoryHealthService {
     await this.billing.requireFeature(context.organizationId, "repositoryHealth");
     await this.findAuthorizedRepository(context, repositoryId);
     const entitlements = await this.billing.getEffectiveEntitlements(context.organizationId);
-    const start = new Date(Date.now() - entitlements.historicalDays * 86_400_000);
+    const start = entitlements.historicalDays === null
+      ? null
+      : new Date(Date.now() - entitlements.historicalDays * 86_400_000);
     const snapshots = await this.prisma.repositoryHealthSnapshot.findMany({
       where: {
         repositoryId,
-        calculatedAt: { gte: start },
+        ...(start ? { calculatedAt: { gte: start } } : {}),
       },
       orderBy: { calculatedAt: "asc" },
     });
     return {
       repositoryId,
-      periodStart: start.toISOString(),
+      periodStart: start?.toISOString() ?? null,
       periodEnd: new Date().toISOString(),
       history: snapshots.map((snapshot) => ({
         overallScore: snapshot.overallScore,

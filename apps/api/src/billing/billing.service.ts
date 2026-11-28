@@ -16,6 +16,8 @@ import {
 } from "./billing.provider";
 import { PLAN_ENTITLEMENTS, Entitlements, PlanKey } from "./plan-entitlements";
 
+const DEFAULT_PREMIUM_TRIAL_ENDS_AT = "2026-12-13T02:08:14+05:30";
+
 type SessionContext = {
   userId: string;
   organizationId: string;
@@ -71,14 +73,17 @@ export class BillingService {
     await this.requireBillingRole(context);
     const subscription = await this.ensureFreeSubscription(context.organizationId);
     const effective = await this.getEffectiveEntitlements(context.organizationId);
+    const trialEndsAt = this.getPremiumTrialEndsAt();
     return {
       plan: effective.plan,
+      subscriptionPlan: subscription.plan,
       status: subscription.status,
       cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
       currentPeriodStart: subscription.currentPeriodStart,
       currentPeriodEnd: subscription.currentPeriodEnd,
       gracePeriodEndsAt: subscription.gracePeriodEndsAt,
       entitlements: effective,
+      premiumTrialEndsAt: trialEndsAt > new Date() ? trialEndsAt : null,
       provider: subscription.provider,
       hasCustomerRecord: Boolean(subscription.providerCustomerId),
     };
@@ -214,6 +219,21 @@ export class BillingService {
         effective.teamAnalytics = override.enabled;
       }
     }
+    if (this.getPremiumTrialEndsAt() > now) {
+      Object.assign(effective, {
+        plan: "TEAM",
+        name: "Premium Trial",
+        repositoryLimit: null,
+        memberLimit: null,
+        basicAnalytics: true,
+        advancedAnalytics: true,
+        repositoryHealth: true,
+        weeklySummaries: true,
+        historicalDays: null,
+        sharedDashboards: true,
+        teamAnalytics: true,
+      });
+    }
     return effective;
   }
 
@@ -228,7 +248,10 @@ export class BillingService {
         },
       },
     });
-    if (count >= entitlements.repositoryLimit) {
+    if (
+      entitlements.repositoryLimit !== null &&
+      count >= entitlements.repositoryLimit
+    ) {
       throw new ForbiddenException(
         `This workspace has reached the ${entitlements.name} plan repository limit of ${entitlements.repositoryLimit}.`,
       );
@@ -240,7 +263,10 @@ export class BillingService {
     const count = await this.prisma.membership.count({
       where: { organizationId },
     });
-    if (count >= entitlements.memberLimit) {
+    if (
+      entitlements.memberLimit !== null &&
+      count >= entitlements.memberLimit
+    ) {
       throw new ForbiddenException(
         `This workspace has reached the ${entitlements.name} plan member limit of ${entitlements.memberLimit}.`,
       );
@@ -444,6 +470,16 @@ export class BillingService {
       },
       update: {},
     });
+  }
+
+  private getPremiumTrialEndsAt(): Date {
+    const value = this.config.get<string>("PREMIUM_TRIAL_ENDS_AT") ??
+      DEFAULT_PREMIUM_TRIAL_ENDS_AT;
+    const endsAt = new Date(value);
+    if (Number.isNaN(endsAt.getTime())) {
+      throw new Error("PREMIUM_TRIAL_ENDS_AT must be a valid date");
+    }
+    return endsAt;
   }
 
   private async requireBillingRole(context: SessionContext) {

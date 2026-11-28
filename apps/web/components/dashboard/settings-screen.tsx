@@ -7,7 +7,7 @@ import { apiRequest, type Installation } from "@/lib/dashboard-api";
 import { ensureAuthenticatedSession } from "@/lib/devscope-auth";
 import { PageHeading, SectionHeading, Surface } from "@/components/dashboard/screen-kit";
 
-type BillingSummary = { plan: string; status: string; entitlements: { name: string; repositoryLimit: number; memberLimit: number } };
+type BillingSummary = { plan: string; status: string; entitlements: { name: string; repositoryLimit: number | null; memberLimit: number | null } };
 
 export function WorkspaceSettingsScreen() {
   const [workspace, setWorkspace] = useState({ name: "DevScope workspace", id: "" });
