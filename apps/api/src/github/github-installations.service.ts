@@ -328,7 +328,10 @@ export class GitHubInstallationsService {
     const entitlements = await this.billing.getEffectiveEntitlements(
       installationRecord.organizationId,
     );
-    const selectableRepositories = repositories.slice(0, entitlements.repositoryLimit);
+    const selectableRepositories = repositories.slice(
+      0,
+      entitlements.repositoryLimit ?? undefined,
+    );
 
     await this.prisma.connectedRepository.updateMany({
       where: {
