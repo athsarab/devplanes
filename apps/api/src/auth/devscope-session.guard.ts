@@ -26,18 +26,9 @@ export class DevScopeSessionGuard implements CanActivate {
     }
 
     const token = authorization.slice("Bearer ".length).trim();
-    const session = await this.prisma.session.findUnique({
-      where: { sessionToken: token },
-      include: { user: true },
-    });
-    let userId: string;
-    if (session && session.expires > new Date()) {
-      userId = session.userId;
-    } else {
-      const authUser = await this.supabaseAuth.verifyAccessToken(token);
-      const identity = await this.supabaseAuth.resolveIdentity(authUser);
-      userId = identity.userId;
-    }
+    const authUser = await this.supabaseAuth.verifyAccessToken(token);
+    const identity = await this.supabaseAuth.resolveIdentity(authUser);
+    const userId = identity.userId;
     request.devScopeUserId = userId;
 
     const workspaceId = request.headers["x-devscope-workspace-id"];

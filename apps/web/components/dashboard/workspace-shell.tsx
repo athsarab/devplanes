@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { apiRequest, type Intelligence, type Repository } from "@/lib/dashboard-api";
-import { ensureDemoSession } from "@/lib/devscope-auth";
+import { ensureAuthenticatedSession } from "@/lib/devscope-auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 
 const groups = [
@@ -56,17 +56,17 @@ export function WorkspaceShell({ children }: Props) {
   const [repositories, setRepositories] = useState<Repository[]>([]);
   const [intelligence, setIntelligence] = useState<Intelligence | null>(null);
   const [workspaceName, setWorkspaceName] = useState("DevScope workspace");
-  const [userName, setUserName] = useState("Demo user");
+  const [userName, setUserName] = useState("DevScope user");
   const [email, setEmail] = useState("");
 
   useEffect(() => {
     setCollapsed(window.localStorage.getItem("devscope-sidebar-collapsed") === "true");
-    void ensureDemoSession().then((session) => {
+    void ensureAuthenticatedSession().then((session) => {
       setWorkspaceName(session.workspaceName);
       setUserName(session.userName);
       setEmail(session.email);
-    }).catch(() => undefined);
-  }, []);
+    }).catch(() => router.replace("/signin"));
+  }, [router]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -123,17 +123,14 @@ export function WorkspaceShell({ children }: Props) {
   }
 
   async function signOut() {
-    if ((process.env.NEXT_PUBLIC_AUTH_MODE ?? "supabase") !== "demo") {
-      try {
-        await createSupabaseBrowserClient().auth.signOut();
-      } catch {
-        // Session cleanup below is still required if the provider request fails.
-      }
+    try {
+      await createSupabaseBrowserClient().auth.signOut();
+    } finally {
+      ["devscope_workspace_id", "devscope_workspace_name", "devscope_user_name", "devscope_user_email"].forEach((key) =>
+        window.sessionStorage.removeItem(key),
+      );
+      router.push("/signin");
     }
-    ["devscope_session_token", "devscope_workspace_id", "devscope_workspace_name", "devscope_user_name", "devscope_user_email"].forEach((key) =>
-      window.sessionStorage.removeItem(key),
-    );
-    router.push((process.env.NEXT_PUBLIC_AUTH_MODE ?? "supabase") === "demo" ? "/" : "/signin");
   }
 
   const initials = userName.trim().split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
@@ -155,7 +152,7 @@ export function WorkspaceShell({ children }: Props) {
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[rgb(var(--accent-soft))] text-[rgb(var(--accent))]"><Building2 className="h-3.5 w-3.5" /></span>
             {!collapsed ? <><span className="min-w-0 flex-1 truncate text-xs font-medium">{workspaceName}</span><ChevronDown className="h-3.5 w-3.5 text-[rgb(var(--muted))]" /></> : null}
           </button>
-          {workspaceOpen ? <div className={`absolute top-[calc(100%-4px)] z-50 rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--surface))] p-2 shadow-xl shadow-black/10 ${collapsed ? "left-[64px] w-56" : "left-3 right-3"}`}><p className="eyebrow px-2 py-1">Current workspace</p><div className="flex items-center gap-2 rounded-lg bg-[rgb(var(--accent-soft))] px-2 py-2 text-xs font-medium text-[rgb(var(--accent))]"><Check className="h-3.5 w-3.5" /><span className="truncate">{workspaceName}</span></div><p className="px-2 pb-1 pt-2 text-[10px] leading-4 text-[rgb(var(--muted))]">Workspace switching is unavailable in this demo.</p><Link href="/dashboard/settings" onClick={() => setWorkspaceOpen(false)} className="mt-1 block rounded-md px-2 py-2 text-[11px] hover:bg-[rgb(var(--surface-raised))]">Workspace settings</Link></div> : null}
+          {workspaceOpen ? <div className={`absolute top-[calc(100%-4px)] z-50 rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--surface))] p-2 shadow-xl shadow-black/10 ${collapsed ? "left-[64px] w-56" : "left-3 right-3"}`}><p className="eyebrow px-2 py-1">Current workspace</p><div className="flex items-center gap-2 rounded-lg bg-[rgb(var(--accent-soft))] px-2 py-2 text-xs font-medium text-[rgb(var(--accent))]"><Check className="h-3.5 w-3.5" /><span className="truncate">{workspaceName}</span></div><p className="px-2 pb-1 pt-2 text-[10px] leading-4 text-[rgb(var(--muted))]">Workspace switching is not available yet.</p><Link href="/dashboard/settings" onClick={() => setWorkspaceOpen(false)} className="mt-1 block rounded-md px-2 py-2 text-[11px] hover:bg-[rgb(var(--surface-raised))]">Workspace settings</Link></div> : null}
         </div>
 
         <nav className="workspace-scrollbar flex-1 space-y-5 overflow-y-auto px-2.5 py-4">

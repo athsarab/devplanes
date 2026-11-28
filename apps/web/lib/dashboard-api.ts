@@ -1,4 +1,4 @@
-import { ensureDemoSession } from "@/lib/devscope-auth";
+import { ensureAuthenticatedSession } from "@/lib/devscope-auth";
 
 export type Point = { date: string; value: number };
 export type Repository = {
@@ -171,7 +171,7 @@ export type AIInsightResult = {
 };
 
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const { token, workspaceId } = await ensureDemoSession();
+  const { token, workspaceId } = await ensureAuthenticatedSession();
   const base = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
   const response = await fetch(`${base}${path}`, {
     ...init,
