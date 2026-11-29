@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -84,6 +85,14 @@ export class SupabaseAuthService {
     const { data, error } = await this.client!.auth.getUser(accessToken);
     if (error || !data.user) {
       throw new UnauthorizedException("Invalid or expired authentication session");
+    }
+    const { data: assurance, error: assuranceError } =
+      await this.client!.auth.mfa.getAuthenticatorAssuranceLevel(accessToken);
+    if (assuranceError) {
+      throw new UnauthorizedException("Unable to verify multi-factor authentication");
+    }
+    if (assurance.currentLevel !== "aal2") {
+      throw new ForbiddenException("Multi-factor authentication is required");
     }
     return data.user;
   }

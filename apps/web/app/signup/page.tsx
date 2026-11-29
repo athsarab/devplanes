@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Github } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
-import { bootstrapSupabaseSession } from "@/lib/devscope-auth";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -37,8 +36,7 @@ export default function SignUpPage() {
         setConfirmation(true);
         return;
       }
-      await bootstrapSupabaseSession(data.session.access_token);
-      router.push("/dashboard");
+      router.push("/mfa");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to create account");
     } finally {

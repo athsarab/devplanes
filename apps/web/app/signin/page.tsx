@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Github } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
-import { bootstrapSupabaseSession } from "@/lib/devscope-auth";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -26,8 +25,7 @@ export default function SignInPage() {
       });
       if (authError) throw new Error(authError.message);
       if (!data.session) throw new Error("Sign-in did not create an authentication session");
-      await bootstrapSupabaseSession(data.session.access_token);
-      router.push("/dashboard");
+      router.push("/mfa");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to sign in");
     } finally {
