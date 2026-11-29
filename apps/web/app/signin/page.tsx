@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Github } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { bootstrapSupabaseSession } from "@/lib/devscope-auth";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -25,7 +26,8 @@ export default function SignInPage() {
       });
       if (authError) throw new Error(authError.message);
       if (!data.session) throw new Error("Sign-in did not create an authentication session");
-      router.push("/mfa");
+      await bootstrapSupabaseSession(data.session.access_token);
+      router.push("/dashboard");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to sign in");
     } finally {
@@ -53,7 +55,7 @@ export default function SignInPage() {
     <main className="grid min-h-screen place-items-center bg-[rgb(var(--canvas))] px-4 text-[rgb(var(--ink))]">
       <section className="w-full max-w-[420px] rounded-2xl border border-[rgb(var(--line))] bg-[rgb(var(--surface))] p-6 shadow-xl shadow-black/5">
         <Link href="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-[rgb(var(--accent))] font-mono text-xs font-bold text-white">d.</span>
+          <img src="/devplan-logo.jpeg" alt="DevScope" className="h-8 w-8 rounded-[10px]" />
           <span className="text-sm font-semibold">DevScope</span>
         </Link>
         <h1 className="mt-8 text-2xl font-semibold tracking-tight">Sign in</h1>

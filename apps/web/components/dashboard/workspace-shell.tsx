@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { apiRequest, type Intelligence, type Repository } from "@/lib/dashboard-api";
-import { ensureAuthenticatedSession, MfaRequiredError } from "@/lib/devscope-auth";
+import { ensureAuthenticatedSession } from "@/lib/devscope-auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 
 const groups = [
@@ -65,9 +65,7 @@ export function WorkspaceShell({ children }: Props) {
       setWorkspaceName(session.workspaceName);
       setUserName(session.userName);
       setEmail(session.email);
-    }).catch((caught) =>
-      router.replace(caught instanceof MfaRequiredError ? "/mfa" : "/signin"),
-    );
+    }).catch(() => router.replace("/signin"));
   }, [router]);
 
   useEffect(() => {
@@ -142,8 +140,8 @@ export function WorkspaceShell({ children }: Props) {
     <div className="min-h-screen bg-[rgb(var(--canvas))] text-[rgb(var(--ink))] [--sidebar-width:240px] lg:[--sidebar-width:var(--shell-sidebar-width)]" style={{ "--shell-sidebar-width": sidebarWidth } as React.CSSProperties}>
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-[280px] flex-col border-r border-[rgb(var(--line))] bg-[rgb(var(--surface))] transition-transform duration-200 lg:w-[var(--sidebar-width)] lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`} aria-label="Main navigation">
         <div className="flex h-[62px] shrink-0 items-center gap-3 border-b border-[rgb(var(--line))] px-4">
-          <Link href="/dashboard" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-[rgb(var(--accent))] text-white" aria-label="DevScope overview">
-            <span className="font-mono text-[13px] font-bold">d.</span>
+          <Link href="/dashboard" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px]" aria-label="DevScope overview">
+            <img src="/devplan-logo.jpeg" alt="" className="h-8 w-8 rounded-[10px]" />
           </Link>
           {!collapsed ? <span className="text-[14px] font-semibold tracking-[-.02em]">DevScope</span> : null}
           <button type="button" onClick={() => setMobileOpen(false)} className="ml-auto grid h-8 w-8 place-items-center rounded-md text-[rgb(var(--muted))] hover:bg-[rgb(var(--surface-raised))] lg:hidden" aria-label="Close navigation"><X className="h-4 w-4" /></button>
