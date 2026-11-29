@@ -1,13 +1,6 @@
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 
-export class MfaRequiredError extends Error {
-  constructor() {
-    super("Multi-factor authentication is required");
-    this.name = "MfaRequiredError";
-  }
-}
-
 export async function bootstrapSupabaseSession(accessToken: string) {
   const response = await fetch(`${apiUrl}/auth/session/bootstrap`, {
     method: "POST",
@@ -47,10 +40,6 @@ export async function ensureAuthenticatedSession(): Promise<{
   if (!sessionData.session) {
     throw new Error("Sign in to DevScope to continue");
   }
-  const { data: assurance, error: assuranceError } =
-    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (assuranceError) throw assuranceError;
-  if (assurance.currentLevel !== "aal2") throw new MfaRequiredError();
 
   const accessToken = sessionData.session.access_token;
   const existingWorkspace = window.sessionStorage.getItem("devscope_workspace_id");
