@@ -74,9 +74,7 @@ Configure the Google and GitHub OAuth applications with the callback URL shown f
 in Supabase (the Supabase Auth callback URL, not the frontend callback URL). Email confirmation and
 OAuth return to the frontend's `/auth/callback` route.
 
-Enable TOTP multi-factor authentication in Supabase. Sign-in requires a verified authenticator code;
-the frontend guides users through enrollment, and the API rejects sessions below assurance level
-`aal2`. API sign-up and sign-in are rate-limited per IP; configure Supabase Auth rate limits as well,
+API sign-up and sign-in are rate-limited per IP; configure Supabase Auth rate limits as well,
 since the browser client connects to Supabase directly. The API limiter uses in-memory storage, so
 each API instance enforces its own limit. If PostgreSQL was already initialized with the old
 development password, update the database role password to match `POSTGRES_PASSWORD`; changing the
