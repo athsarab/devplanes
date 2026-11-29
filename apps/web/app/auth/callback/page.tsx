@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
-import { bootstrapSupabaseSession } from "@/lib/devscope-auth";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
@@ -22,15 +21,13 @@ export default function AuthCallbackPage() {
         if (!code) {
           const { data } = await supabase.auth.getSession();
           if (!data.session) throw new Error("OAuth sign-in did not create a session");
-          await bootstrapSupabaseSession(data.session.access_token);
         } else {
           const { data, error: exchangeError } =
             await supabase.auth.exchangeCodeForSession(code);
           if (exchangeError) throw exchangeError;
           if (!data.session) throw new Error("OAuth sign-in did not create a session");
-          await bootstrapSupabaseSession(data.session.access_token);
         }
-        router.replace("/dashboard");
+        router.replace("/mfa");
       } catch (caught) {
         setError(caught instanceof Error ? caught.message : "Unable to complete sign-in");
       }

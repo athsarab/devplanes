@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { apiRequest, type Intelligence, type Repository } from "@/lib/dashboard-api";
-import { ensureAuthenticatedSession } from "@/lib/devscope-auth";
+import { ensureAuthenticatedSession, MfaRequiredError } from "@/lib/devscope-auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 
 const groups = [
@@ -65,7 +65,9 @@ export function WorkspaceShell({ children }: Props) {
       setWorkspaceName(session.workspaceName);
       setUserName(session.userName);
       setEmail(session.email);
-    }).catch(() => router.replace("/signin"));
+    }).catch((caught) =>
+      router.replace(caught instanceof MfaRequiredError ? "/mfa" : "/signin"),
+    );
   }, [router]);
 
   useEffect(() => {
